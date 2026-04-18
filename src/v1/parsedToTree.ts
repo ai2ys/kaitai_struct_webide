@@ -1,4 +1,4 @@
-import { IInterval, IntervalHandler } from "../utils/IntervalHelper";
+import { IInterval, IntervalHandler, mergeRanges } from "../utils/IntervalHelper";
 import { s, htmlescape, asciiEncode, hexEncode, uuidEncode, collectAllObjects } from "../utils";
 import { workerMethods } from "./app.worker";
 import { app } from "./app";
@@ -348,7 +348,6 @@ export class ParsedTreeHandler {
                 this.fillKsyTypes(valueExp);
 
                 var intervals: IParsedTreeInterval[] = [];
-                var failedRanges: { start: number; end: number }[] = [];
                 var fillIntervals = (rootExp: IExportedValue) => {
                     var objects = collectAllObjects(rootExp);
 
@@ -393,20 +392,12 @@ export class ParsedTreeHandler {
                         if (Number.isNaN(fStart) || Number.isNaN(fEnd) || fStart > fEnd) continue;
                         rawFailed.push({ start: fStart, end: fEnd });
                     }
-                    rawFailed.sort((a, b) => a.start - b.start);
-                    for (var r of rawFailed) {
-                        var last = failedRanges[failedRanges.length - 1];
-                        if (last && r.start <= last.end + 1)
-                            last.end = Math.max(last.end, r.end);
-                        else
-                            failedRanges.push({ start: r.start, end: r.end });
-                    }
+                    return mergeRanges(rawFailed);
                 };
 
-                fillIntervals(valueExp);
+                var failedRanges = fillIntervals(valueExp);
 
-                app.ui.hexViewer.setIntervals(this.intervalHandler);
-                app.ui.hexViewer.setFailedRanges(failedRanges);
+                app.ui.hexViewer.setRenderData(this.intervalHandler, failedRanges);
             }
 
             function fillParents(value: IExportedValue, parent: IExportedValue) {

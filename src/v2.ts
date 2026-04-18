@@ -199,8 +199,7 @@ class AppController {
         this.parsedMap.addObjects(objs);
         this.view.infoPanel.unparsed = this.parsedMap.unparsed;
         this.view.infoPanel.byteArrays = this.parsedMap.byteArrays;
-        this.view.hexViewer.setIntervals(this.parsedMap.intervalHandler);
-        this.view.hexViewer.setFailedRanges(this.parsedMap.failedRanges);
+        this.view.hexViewer.setRenderData(this.parsedMap.intervalHandler, this.parsedMap.failedRanges);
     }
 
     protected async reparse() {

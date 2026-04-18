@@ -1,4 +1,4 @@
-import { IntervalHandler, IInterval } from "./utils/IntervalHelper";
+import { IntervalHandler, IInterval, mergeRanges } from "./utils/IntervalHelper";
 import { IExportedValue, ObjectType, IExportedObject } from "worker/WorkerShared";
 
 interface IParsedTreeInterval extends IInterval {
@@ -73,14 +73,7 @@ export class ParsedMap {
             if (Number.isNaN(fStart) || Number.isNaN(fEnd) || fStart > fEnd) continue;
             rawFailed.push({ start: fStart, end: fEnd });
         }
-        rawFailed.sort((a, b) => a.start - b.start);
-        for (const r of rawFailed) {
-            const last = this.failedRanges[this.failedRanges.length - 1];
-            if (last && r.start <= last.end + 1)
-                last.end = Math.max(last.end, r.end);
-            else
-                this.failedRanges.push({ start: r.start, end: r.end });
-        }
+        this.failedRanges.push(...mergeRanges(rawFailed));
 
         this.recalculateUnusedParts();
     }

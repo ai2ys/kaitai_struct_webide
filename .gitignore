@@ -255,3 +255,11 @@ lib/_npm/
 .serve_files_secret
 \.DS_Store
 playground/*.js*
+
+
+explore_*.md
+prompts/
+research/
+plan/
+proposal/
+.codex

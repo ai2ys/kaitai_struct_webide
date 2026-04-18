@@ -60,3 +60,17 @@ export class IntervalHandler<T extends IInterval> implements IIntervalLookup<T> 
         this.sortedItems = this.sortedItems.slice(0, insertIdx).concat(items, this.sortedItems.slice(insertIdx));
     }
 }
+
+export function mergeRanges(raw: { start: number; end: number }[]): { start: number; end: number }[] {
+    if (raw.length === 0) return [];
+    const sorted = [...raw].sort((a, b) => a.start - b.start);
+    const merged: { start: number; end: number }[] = [];
+    for (const r of sorted) {
+        const last = merged[merged.length - 1];
+        if (last && r.start <= last.end + 1)
+            last.end = Math.max(last.end, r.end);
+        else
+            merged.push({ start: r.start, end: r.end });
+    }
+    return merged;
+}

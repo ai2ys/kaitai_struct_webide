@@ -282,13 +282,9 @@ export class HexViewer {
         }
     }
 
-    public setIntervals(intervals: IIntervalLookup<IInterval>) {
+    public setRenderData(intervals: IIntervalLookup<IInterval>, failedRanges: { start: number; end: number }[]): void {
         this.intervals = intervals;
-        this.refresh();
-    }
-
-    public setFailedRanges(ranges: { start: number; end: number }[]): void {
-        this.failedRanges = ranges;
+        this.failedRanges = failedRanges;
         this.refresh();
     }
 
