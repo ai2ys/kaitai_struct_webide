@@ -88,6 +88,7 @@ export class HexViewer {
     public bytesPerLine = 16;
 
     private intervals: IIntervalLookup<IInterval>;
+    private failedRanges: { start: number; end: number }[] = [];
     private rows: IHexViewerRow[] = [];
     private topRow = 0;
     private maxLevel = 3;
@@ -259,6 +260,10 @@ export class HexViewer {
                 $(hexCell.cell).toggleClass("selected", isSelected);
                 $(asciiCell).toggleClass("selected", isSelected);
 
+                var isFailed = this.isFailed(dataOffset);
+                $(hexCell.cell).toggleClass("failed", isFailed);
+                $(asciiCell).toggleClass("failed", isFailed);
+
                 var skipInt = 0;
                 for (var level = 0; level < this.maxLevel; level++) {
                     var int = intervals[intIdx + level];
@@ -282,9 +287,27 @@ export class HexViewer {
         this.refresh();
     }
 
+    public setFailedRanges(ranges: { start: number; end: number }[]): void {
+        this.failedRanges = ranges;
+        this.refresh();
+    }
+
+    private isFailed(dataOffset: number): boolean {
+        let lo = 0, hi = this.failedRanges.length - 1;
+        while (lo <= hi) {
+            const mid = (lo + hi) >>> 1;
+            const r = this.failedRanges[mid];
+            if (dataOffset < r.start) hi = mid - 1;
+            else if (dataOffset > r.end) lo = mid + 1;
+            else return true;
+        }
+        return false;
+    }
+
     public setDataProvider(dataProvider: IDataProvider) {
         this.dataProvider = dataProvider;
         this.intervals = null;
+        this.failedRanges = [];
         this.topRow = 0;
         this.deselect();
         this.resize();

@@ -9,6 +9,7 @@ export class ParsedMap {
     intervalHandler = new IntervalHandler<IParsedTreeInterval>();
     unparsed: IInterval[] = [];
     byteArrays: IInterval[] = [];
+    failedRanges: { start: number; end: number }[] = [];
 
     private static collectAllObjects(root: IExportedValue): IExportedValue[] {
         var objects: IExportedValue[] = [];
@@ -63,6 +64,23 @@ export class ParsedMap {
 
         this.byteArrays.push(...allObjects.filter(exp => exp.type === ObjectType.TypedArray && exp.bytes.length > 64).
             map(exp => ({ start: exp.ioOffset + exp.start, end: exp.ioOffset + exp.end - 1 })));
+
+        const rawFailed: { start: number; end: number }[] = [];
+        for (const exp of allObjects) {
+            if (!exp.exception) continue;
+            const fStart = exp.ioOffset + exp.start;
+            const fEnd = exp.ioOffset + exp.end - 1;
+            if (Number.isNaN(fStart) || Number.isNaN(fEnd) || fStart > fEnd) continue;
+            rawFailed.push({ start: fStart, end: fEnd });
+        }
+        rawFailed.sort((a, b) => a.start - b.start);
+        for (const r of rawFailed) {
+            const last = this.failedRanges[this.failedRanges.length - 1];
+            if (last && r.start <= last.end + 1)
+                last.end = Math.max(last.end, r.end);
+            else
+                this.failedRanges.push({ start: r.start, end: r.end });
+        }
 
         this.recalculateUnusedParts();
     }

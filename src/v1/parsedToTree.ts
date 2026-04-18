@@ -348,6 +348,7 @@ export class ParsedTreeHandler {
                 this.fillKsyTypes(valueExp);
 
                 var intervals: IParsedTreeInterval[] = [];
+                var failedRanges: { start: number; end: number }[] = [];
                 var fillIntervals = (rootExp: IExportedValue) => {
                     var objects = collectAllObjects(rootExp);
 
@@ -383,11 +384,29 @@ export class ParsedTreeHandler {
                         console.warn("Too many items for interval tree: " + intervals.length);
                     else
                         this.intervalHandler.addSorted(intervals);
+
+                    var rawFailed: { start: number; end: number }[] = [];
+                    for (let exp of objects) {
+                        if (!(exp.incomplete || exp.validationError !== undefined || exp.instanceError !== undefined)) continue;
+                        var fStart = exp.ioOffset + exp.start;
+                        var fEnd = exp.ioOffset + exp.end - 1;
+                        if (Number.isNaN(fStart) || Number.isNaN(fEnd) || fStart > fEnd) continue;
+                        rawFailed.push({ start: fStart, end: fEnd });
+                    }
+                    rawFailed.sort((a, b) => a.start - b.start);
+                    for (var r of rawFailed) {
+                        var last = failedRanges[failedRanges.length - 1];
+                        if (last && r.start <= last.end + 1)
+                            last.end = Math.max(last.end, r.end);
+                        else
+                            failedRanges.push({ start: r.start, end: r.end });
+                    }
                 };
 
                 fillIntervals(valueExp);
 
                 app.ui.hexViewer.setIntervals(this.intervalHandler);
+                app.ui.hexViewer.setFailedRanges(failedRanges);
             }
 
             function fillParents(value: IExportedValue, parent: IExportedValue) {
