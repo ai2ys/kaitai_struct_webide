@@ -54,5 +54,5 @@
 .hexViewer .m2 { background: #fdd; }
 .hexViewer .m3 { background: orange; }
 .hexViewer .m4 { background: purple; }
-.hexViewer .hexcell.failed, .hexViewer .asciicell.failed { background: #f99; }
+.hexViewer .hexcell.failed, .hexViewer .asciicell.failed { background: #ff9999b3; }
 /*.hexViewer .m0 .hexcell { color: white }*/
